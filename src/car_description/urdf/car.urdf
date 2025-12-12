@@ -1,0 +1,213 @@
+<?xml version="1.0"?>
+<!-- 
+  ROS2 SLAM 智能小车 URDF 模型
+  物理参数与 car_control/include/config.h 保持一致:
+    - WHEEL_RADIUS: 0.065m
+    - WHEEL_SEPARATION: 0.175m
+-->
+<robot name="car">
+  
+  <!-- ===================================================================== -->
+  <!-- Base Footprint - 地面投影参考系 -->
+  <!-- ===================================================================== -->
+  <link name="base_footprint" />
+  
+  <!-- ===================================================================== -->
+  <!-- Base Link - 底盘主体 -->
+  <!-- ===================================================================== -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <!-- 底盘尺寸: 直径约20cm, 高度8cm -->
+        <cylinder length="0.08" radius="0.10" />
+      </geometry>
+      <material name="blue">
+        <color rgba="0.1 0.1 1.0 0.8" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <cylinder length="0.08" radius="0.10" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.02"/>
+    </inertial>
+  </link>
+  
+  <!-- base_footprint -> base_link: 底盘离地高度 -->
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+    <!-- 轮子半径 0.065m, 底盘底部在轮轴高度 -->
+    <origin xyz="0.0 0.0 0.065" rpy="0 0 0" />
+  </joint>
+
+  <!-- ===================================================================== -->
+  <!-- 左轮 - Left Wheel -->
+  <!-- ===================================================================== -->
+  <link name="left_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <!-- 轮子半径: 0.065m, 宽度: 0.03m -->
+        <cylinder length="0.03" radius="0.065" />
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder length="0.03" radius="0.065" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="left_wheel" />
+    <!-- 轮距/2 = 0.175/2 = 0.0875m -->
+    <origin xyz="0 0.0875 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <!-- ===================================================================== -->
+  <!-- 右轮 - Right Wheel -->
+  <!-- ===================================================================== -->
+  <link name="right_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder length="0.03" radius="0.065" />
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder length="0.03" radius="0.065" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="right_wheel" />
+    <origin xyz="0 -0.0875 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <!-- ===================================================================== -->
+  <!-- 万向轮/支撑轮 (前方) - Caster Wheel -->
+  <!-- ===================================================================== -->
+  <link name="caster_wheel">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.02" />
+      </geometry>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.02" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+  
+  <joint name="caster_wheel_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="caster_wheel" />
+    <!-- 前方 8cm 处, 向下 4.5cm (确保接触地面: 0.065 - 0.02 = 0.045) -->
+    <origin xyz="0.08 0 -0.045" rpy="0 0 0" />
+  </joint>
+
+  <!-- ===================================================================== -->
+  <!-- 激光雷达 - Laser (YDLidar) -->
+  <!-- ===================================================================== -->
+  <link name="laser_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder length="0.04" radius="0.035" />
+      </geometry>
+      <material name="dark_blue">
+        <color rgba="0.0 0.0 0.5 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder length="0.04" radius="0.035" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.15"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="laser_link" />
+    <!-- 雷达安装在底盘顶部中央, 高度 6cm -->
+    <origin xyz="0 0 0.06" rpy="0 0 0" />
+  </joint>
+
+  <!-- ===================================================================== -->
+  <!-- 前方超声波传感器 - Ultrasonic Front (HC-SR04) -->
+  <!-- 与 car_control 发布的 /ultrasonic/front 话题对应 -->
+  <!-- frame_id: ultrasonic_front -->
+  <!-- ===================================================================== -->
+  <link name="ultrasonic_front">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.02 0.015" />
+      </geometry>
+      <material name="silver">
+        <color rgba="0.7 0.7 0.7 1.0" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.02 0.015" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001"/>
+    </inertial>
+  </link>
+  
+  <joint name="ultrasonic_front_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="ultrasonic_front" />
+    <!-- 前方 10cm, 高度与底盘中心平齐, 朝向前方 -->
+    <origin xyz="0.10 0 0" rpy="0 0 0" />
+  </joint>
+
+</robot>
